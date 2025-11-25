@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cena de Gala — Invitación</title>
+
+  <style>
+    :root{--bg:#0b0b10;--glass:rgba(255,255,255,0.06);--accent:#d4af37}
+    *{box-sizing:border-box}
+    html,body{
+      height:100%;
+      margin:0;
+      font-family:Inter, system-ui, Arial;
+      color:#eee;
+      background:#05050a;
+    }
+
+    .stage{
+      position:relative;
+      height:100vh;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    /* VIDEO CENTRADO */
+    .video-wrap{
+      position:relative;
+      z-index:10;
+      width:80%;
+      max-width:980px;
+      height:70vh;                /* más alto para centrar mejor */
+      border-radius:14px;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transform-origin:center;
+      transition:transform 1s ease, opacity .8s;
+      opacity:0;
+    }
+
+    .video-wrap.show{opacity:1}
+    .video-wrap.zoom{transform:scale(1.06)}
+
+    video{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      object-position:center center;  /* 🔥 CENTRADO PERFECTO */
+      display:block;
+    }
+
+    .down-hint{
+      position:absolute;
+      bottom:18px;
+      left:50%;
+      transform:translateX(-50%);
+      z-index:5;
+      font-size:14px;
+      color:#ddd;
+      opacity:0;
+      transition:opacity .6s;
+    }
+
+    .down-hint.show{opacity:1}
+
+    main{padding:40px 16px 80px}
+    .rsvp-container{
+      width:92%;
+      max-width:720px;
+      margin:50px auto 120px;
+      background:var(--glass);
+      backdrop-filter:blur(6px);
+      border-radius:12px;
+      padding:22px;
+      box-shadow:0 6px 30px rgba(0,0,0,.6);
+      transform:translateY(30px);
+      opacity:0;
+      transition:all .7s ease;
+    }
+    .rsvp-container.visible{
+      transform:translateY(0);
+      opacity:1;
+    }
+
+    h1{font-size:clamp(20px,3vw,28px);color:var(--accent)}
+    p.lead{color:#d6d6d6}
+
+    form .row{display:flex;gap:12px;flex-wrap:wrap}
+    label{display:block;font-size:14px;margin-bottom:6px}
+    input[type=text], input[type=number], select{
+      width:100%;
+      padding:10px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,.06);
+      background:rgba(255,255,255,.02);
+      color:#fff;
+    }
+    button{
+      cursor:pointer;
+      padding:10px 14px;
+      border-radius:10px;
+      border:0;
+      background:var(--accent);
+      color:#111;
+      font-weight:600;
+    }
+
+    .muted{color:#c9c9c9;font-size:13px}
+    .message{margin-top:12px;padding:10px;border-radius:8px;background:rgba(0,0,0,.35)}
+  </style>
+</head>
+
+<body>
+  <div class="stage">
+    <div class="video-wrap" id="videoWrap">
+      <video id="galaVideo" playsinline muted preload="auto" loop>
+        <source src="video.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <div class="down-hint" id="downHint">▼ Desliza hacia abajo para confirmar asistencia ▼</div>
+  </div>
+
+  <main>
+    <section class="rsvp-container" id="rsvp">
+      <h1>¿Asistirás a la cena de gala?</h1>
+      <p class="lead">Confirma tu asistencia por favor — completa los datos a continuación.</p>
+
+      <form id="rsvpForm">
+        <div class="row">
+          <div style="flex:1 1 260px">
+            <label for="nombre">Nombre completo</label>
+            <input type="text" id="nombre" required placeholder="Ej. Juan Pérez">
+          </div>
+
+          <div style="flex:0 0 140px">
+            <label for="asistira">¿Irás?</label>
+            <select id="asistira" required>
+              <option value="">-- elige --</option>
+              <option value="si">Sí, asistiré</option>
+              <option value="no">No podré asistir</option>
+            </select>
+          </div>
+
+          <div style="flex:0 0 140px">
+            <label for="cuantos">Cuántos más</label>
+            <input type="number" id="cuantos" min="0" value="0">
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="sendBtn" type="submit">Enviar respuesta</button>
+          <div class="muted">Una vez enviada no podrás enviar otra respuesta desde este navegador.</div>
+        </div>
+
+        <div id="formMessage" class="message" style="display:none"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const videoWrap = document.getElementById('videoWrap');
+      const video = document.getElementById('galaVideo');
+      const rsvp = document.getElementById('rsvp');
+      const hint = document.getElementById('downHint');
+
+      setTimeout(()=>{
+        videoWrap.classList.add('show');
+        videoWrap.classList.add('zoom');
+        try{ video.play(); }catch(e){}
+      }, 400);
+
+      window.addEventListener('scroll', ()=>{
+        const y = window.scrollY;
+        if(y > 120){
+          rsvp.classList.add('visible');
+          hint.classList.remove('show');
+        } else {
+          hint.classList.add('show');
+        }
+      });
+
+      const form = document.getElementById('rsvpForm');
+      const sendBtn = document.getElementById('sendBtn');
+      const msg = document.getElementById('formMessage');
+
+      function alreadySent(){return localStorage.getItem('rsvp_sent')==='1'}
+      function setSent(){localStorage.setItem('rsvp_sent','1')}
+
+      if(alreadySent()) disableForm('Ya confirmaste tu asistencia desde este navegador.');
+
+      form.addEventListener('submit',(ev)=>{
+        ev.preventDefault();
+        if(alreadySent()) return disableForm('Ya confirmaste antes.');
+
+        const nombre = nombre.value.trim();
+        const asistira = asistira.value;
+        const cuantos = cuantos.value || '0';
+
+        if(!nombre || !asistira){
+          showMessage('Completa tu nombre y si vas o no, por favor.');
+          return;
+        }
+
+        setSent();
+        disableForm('Gracias, tu respuesta fue registrada.');
+      });
+
+      function showMessage(t){msg.style.display='block';msg.textContent=t}
+      function disableForm(t){
+        sendBtn.disabled = true;
+        sendBtn.style.opacity = .6;
+        showMessage(t);
+      }
+    });
+  </script>
+</body>
+</html>
