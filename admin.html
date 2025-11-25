@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Administración — Cena de Gala</title>
+<style>
+  body {
+    background: #0b0b10;
+    color: white;
+    font-family: Arial;
+    padding: 20px;
+  }
+
+  h1 { color: gold; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  th, td {
+    padding: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    text-align: left;
+  }
+
+  th {
+    background: rgba(255,255,255,0.2);
+  }
+
+  #total {
+    font-size: 22px;
+    margin-top: 20px;
+    color: gold;
+  }
+</style>
+</head>
+<body>
+
+<h1>Panel de Asistencia — Cena de Gala</h1>
+
+<div id="total">Cargando...</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Asistencia</th>
+      <th>Acompañantes</th>
+      <th>Fecha</th>
+    </tr>
+  </thead>
+  <tbody id="tabla"></tbody>
+</table>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
+<script>
+/* ———————————— CONFIG FIREBASE ———————————— */
+const firebaseConfig = {
+  apiKey: "AIzaSyAkRbNWreZSxuQZ1k2FH60hejxYHH44diQ",
+  authDomain: "cena-de-gala-b0b29.firebaseapp.com",
+  projectId: "cena-de-gala-b0b29",
+  storageBucket: "cena-de-gala-b0b29.firebasestorage.app",
+  messagingSenderId: "36749021394",
+  appId: "1:36749021394:web:cecc0cf4ed1d4312b69d0b"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* ———————————— MOSTRAR DATOS ———————————— */
+const tabla = document.getElementById("tabla");
+const total = document.getElementById("total");
+
+db.ref("asistentes").on("value", snapshot => {
+  tabla.innerHTML = "";
+  let totalPersonas = 0;
+
+  snapshot.forEach(child => {
+    const data = child.val();
+
+    // Si dice "Sí iré" sumamos su + acompañantes
+    if (data.asistira === "Sí iré") {
+      totalPersonas += 1 + parseInt(data.acompanantes);
+    }
+
+    // Crear fila
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${data.nombre}</td>
+      <td>${data.asistira}</td>
+      <td>${data.acompanantes}</td>
+      <td>${new Date(data.fecha).toLocaleString()}</td>
+    `;
+    tabla.appendChild(tr);
+  });
+
+  total.innerHTML = `Total de personas confirmadas: <b>${totalPersonas}</b>`;
+});
+</script>
+
+</body>
+</html>

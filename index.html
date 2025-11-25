@@ -1,223 +1,166 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Cena de Gala — Invitación</title>
+<meta charset="UTF-8">
+<title>Cena de Gala</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial;
+    overflow: hidden;
+    background: #0b0b10;
+    color: white;
+  }
 
-  <style>
-    :root{--bg:#0b0b10;--glass:rgba(255,255,255,0.06);--accent:#d4af37}
-    *{box-sizing:border-box}
-    html,body{
-      height:100%;
-      margin:0;
-      font-family:Inter, system-ui, Arial;
-      color:#eee;
-      background:#05050a;
-    }
+  #intro {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
 
-    .stage{
-      position:relative;
-      height:100vh;
-      overflow:hidden;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-    }
+  #video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.15);
+    transition: transform 2s ease;
+  }
 
-    /* VIDEO CENTRADO */
-    .video-wrap{
-      position:relative;
-      z-index:10;
-      width:80%;
-      max-width:980px;
-      height:70vh;                /* más alto para centrar mejor */
-      border-radius:14px;
-      overflow:hidden;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      transform-origin:center;
-      transition:transform 1s ease, opacity .8s;
-      opacity:0;
-    }
+  #form-section {
+    min-height: 100vh;
+    padding: 40px 20px;
+    background: #10121a;
+  }
 
-    .video-wrap.show{opacity:1}
-    .video-wrap.zoom{transform:scale(1.06)}
+  input, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255,255,255,0.07);
+    color: white;
+  }
 
-    video{
-      width:100%;
-      height:100%;
-      object-fit:cover;
-      object-position:center center;  /* 🔥 CENTRADO PERFECTO */
-      display:block;
-    }
+  button {
+    width: 100%;
+    padding: 12px;
+    background: gold;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    color: black;
+  }
 
-    .down-hint{
-      position:absolute;
-      bottom:18px;
-      left:50%;
-      transform:translateX(-50%);
-      z-index:5;
-      font-size:14px;
-      color:#ddd;
-      opacity:0;
-      transition:opacity .6s;
-    }
-
-    .down-hint.show{opacity:1}
-
-    main{padding:40px 16px 80px}
-    .rsvp-container{
-      width:92%;
-      max-width:720px;
-      margin:50px auto 120px;
-      background:var(--glass);
-      backdrop-filter:blur(6px);
-      border-radius:12px;
-      padding:22px;
-      box-shadow:0 6px 30px rgba(0,0,0,.6);
-      transform:translateY(30px);
-      opacity:0;
-      transition:all .7s ease;
-    }
-    .rsvp-container.visible{
-      transform:translateY(0);
-      opacity:1;
-    }
-
-    h1{font-size:clamp(20px,3vw,28px);color:var(--accent)}
-    p.lead{color:#d6d6d6}
-
-    form .row{display:flex;gap:12px;flex-wrap:wrap}
-    label{display:block;font-size:14px;margin-bottom:6px}
-    input[type=text], input[type=number], select{
-      width:100%;
-      padding:10px;
-      border-radius:8px;
-      border:1px solid rgba(255,255,255,.06);
-      background:rgba(255,255,255,.02);
-      color:#fff;
-    }
-    button{
-      cursor:pointer;
-      padding:10px 14px;
-      border-radius:10px;
-      border:0;
-      background:var(--accent);
-      color:#111;
-      font-weight:600;
-    }
-
-    .muted{color:#c9c9c9;font-size:13px}
-    .message{margin-top:12px;padding:10px;border-radius:8px;background:rgba(0,0,0,.35)}
-  </style>
+  h2 { color: gold; }
+</style>
 </head>
-
 <body>
-  <div class="stage">
-    <div class="video-wrap" id="videoWrap">
-      <video id="galaVideo" playsinline muted preload="auto" loop>
-        <source src="video.mp4" type="video/mp4">
-      </video>
-    </div>
 
-    <div class="down-hint" id="downHint">▼ Desliza hacia abajo para confirmar asistencia ▼</div>
-  </div>
+<section id="intro">
+  <video id="video" autoplay muted loop>
+    <source src="video.mp4" type="video/mp4">
+  </video>
+</section>
 
-  <main>
-    <section class="rsvp-container" id="rsvp">
-      <h1>¿Asistirás a la cena de gala?</h1>
-      <p class="lead">Confirma tu asistencia por favor — completa los datos a continuación.</p>
+<section id="form-section">
+  <h2>¿Asistirás a la Cena de Gala?</h2>
 
-      <form id="rsvpForm">
-        <div class="row">
-          <div style="flex:1 1 260px">
-            <label for="nombre">Nombre completo</label>
-            <input type="text" id="nombre" required placeholder="Ej. Juan Pérez">
-          </div>
+  <label>Nombre completo:</label>
+  <input type="text" id="nombre">
 
-          <div style="flex:0 0 140px">
-            <label for="asistira">¿Irás?</label>
-            <select id="asistira" required>
-              <option value="">-- elige --</option>
-              <option value="si">Sí, asistiré</option>
-              <option value="no">No podré asistir</option>
-            </select>
-          </div>
+  <label>Asistencia:</label>
+  <select id="asistira">
+    <option value="">Selecciona</option>
+    <option value="Sí iré">Sí iré</option>
+    <option value="No iré">No iré</option>
+  </select>
 
-          <div style="flex:0 0 140px">
-            <label for="cuantos">Cuántos más</label>
-            <input type="number" id="cuantos" min="0" value="0">
-          </div>
-        </div>
+  <label>Acompañantes:</label>
+  <input type="number" id="cuantos" min="0" value="0">
 
-        <div class="actions">
-          <button id="sendBtn" type="submit">Enviar respuesta</button>
-          <div class="muted">Una vez enviada no podrás enviar otra respuesta desde este navegador.</div>
-        </div>
+  <button id="enviar">Enviar</button>
+  <p id="msg"></p>
+</section>
 
-        <div id="formMessage" class="message" style="display:none"></div>
-      </form>
-    </section>
-  </main>
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', ()=>{
-      const videoWrap = document.getElementById('videoWrap');
-      const video = document.getElementById('galaVideo');
-      const rsvp = document.getElementById('rsvp');
-      const hint = document.getElementById('downHint');
+<script>
+// CONFIG FIREBASE CORRECTA
+const firebaseConfig = {
+  apiKey: "AIzaSyAkRbNWreZSxuQZ1k2FH60hejxYHH44diQ",
+  authDomain: "cena-de-gala-b0b29.firebaseapp.com",
+  databaseURL: "https://cena-de-gala-b0b29-default-rtdb.firebaseio.com",
+  projectId: "cena-de-gala-b0b29",
+  storageBucket: "cena-de-gala-b0b29.firebasestorage.app",
+  messagingSenderId: "36749021394",
+  appId: "1:36749021394:web:cecc0cf4ed1d4312b69d0b"
+};
 
-      setTimeout(()=>{
-        videoWrap.classList.add('show');
-        videoWrap.classList.add('zoom');
-        try{ video.play(); }catch(e){}
-      }, 400);
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
 
-      window.addEventListener('scroll', ()=>{
-        const y = window.scrollY;
-        if(y > 120){
-          rsvp.classList.add('visible');
-          hint.classList.remove('show');
-        } else {
-          hint.classList.add('show');
-        }
-      });
+// Animación del video
+window.onload = () => {
+  setTimeout(() => {
+    document.getElementById("video").style.transform = "scale(1)";
+  }, 300);
 
-      const form = document.getElementById('rsvpForm');
-      const sendBtn = document.getElementById('sendBtn');
-      const msg = document.getElementById('formMessage');
+  setTimeout(() => {
+    document.body.style.overflow = "auto";
+    window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
+  }, 9000);
+};
 
-      function alreadySent(){return localStorage.getItem('rsvp_sent')==='1'}
-      function setSent(){localStorage.setItem('rsvp_sent','1')}
+// LOCAL STORAGE BLOQUEO SOLO PARA "SÍ IRÉ"
+function yaConfirmoSi() {
+  return localStorage.getItem("confirmo_si") === "true";
+}
 
-      if(alreadySent()) disableForm('Ya confirmaste tu asistencia desde este navegador.');
+function guardarConfirmadoSi() {
+  localStorage.setItem("confirmo_si", "true");
+}
 
-      form.addEventListener('submit',(ev)=>{
-        ev.preventDefault();
-        if(alreadySent()) return disableForm('Ya confirmaste antes.');
+// BOTÓN
+document.getElementById("enviar").onclick = () => {
+  const nombre = document.getElementById("nombre").value.trim();
+  const asistira = document.getElementById("asistira").value;
+  const cuantos = document.getElementById("cuantos").value;
+  const msg = document.getElementById("msg");
 
-        const nombre = nombre.value.trim();
-        const asistira = asistira.value;
-        const cuantos = cuantos.value || '0';
+  // SOLO BLOQUEA SI ELIGIÓ "Sí iré"
+  if (asistira === "Sí iré" && yaConfirmoSi()) {
+    msg.textContent = "Ya confirmaste tu asistencia ⭐";
+    return;
+  }
 
-        if(!nombre || !asistira){
-          showMessage('Completa tu nombre y si vas o no, por favor.');
-          return;
-        }
+  if (!nombre || !asistira) {
+    msg.textContent = "Completa el nombre y la asistencia";
+    return;
+  }
 
-        setSent();
-        disableForm('Gracias, tu respuesta fue registrada.');
-      });
+  db.ref("asistentes").push({
+    nombre,
+    asistira,
+    acompanantes: cuantos,
+    fecha: new Date().toISOString()
+  }).then(() => {
+    msg.textContent = "¡Enviado! Gracias 🎉";
 
-      function showMessage(t){msg.style.display='block';msg.textContent=t}
-      function disableForm(t){
-        sendBtn.disabled = true;
-        sendBtn.style.opacity = .6;
-        showMessage(t);
-      }
-    });
-  </script>
+    // SI ELIGE SÍ → BLOQUEAR
+    if (asistira === "Sí iré") {
+      guardarConfirmadoSi();
+    }
+  }).catch(err => {
+    msg.textContent = "Error al conectar con Firebase";
+  });
+};
+</script>
 </body>
 </html>
