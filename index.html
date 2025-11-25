@@ -2,18 +2,21 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cena de Gala</title>
+
 <style>
   body {
     margin: 0;
     font-family: Arial;
-    overflow: hidden;
     background: #0b0b10;
     color: white;
   }
 
+  /* Intro video */
   #intro {
     height: 100vh;
+    width: 100%;
     overflow: hidden;
     display: flex;
     justify-content: center;
@@ -24,45 +27,98 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transform: scale(1.15);
+    transform: scale(1.25);
     transition: transform 2s ease;
   }
 
+  /* Formulario */
   #form-section {
-    min-height: 100vh;
-    padding: 40px 20px;
+    padding: 30px 20px;
     background: #10121a;
+    min-height: 100vh;
+  }
+
+  h2 {
+    color: gold;
+    text-align: center;
+    font-size: 1.6rem;
   }
 
   input, select {
     width: 100%;
     padding: 12px;
-    margin-top: 6px;
-    margin-bottom: 16px;
+    margin-top: 8px;
+    margin-bottom: 18px;
     border-radius: 8px;
     border: none;
     background: rgba(255,255,255,0.07);
     color: white;
+    font-size: 1rem;
   }
 
   button {
     width: 100%;
-    padding: 12px;
+    padding: 14px;
     background: gold;
     border: none;
-    border-radius: 8px;
+    border-radius: 10px;
     font-weight: bold;
     cursor: pointer;
     color: black;
+    font-size: 1.1rem;
   }
 
-  h2 { color: gold; }
+  #msg {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 1rem;
+  }
+
+  /* Ventana flotante */
+  #popup {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ffffff;
+    color: black;
+    padding: 18px 20px;
+    border-radius: 12px;
+    width: 85%;
+    max-width: 350px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.4);
+    display: none;
+    text-align: center;
+    animation: fadeIn 0.4s ease;
+  }
+
+  #popup button {
+    background: #d4af37;
+    padding: 10px 18px;
+    margin-top: 10px;
+    width: 100%;
+    font-size: 1.05rem;
+    border-radius: 8px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translate(-50%, 20px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    #video { transform: scale(1.35); }
+    #form-section { padding: 25px 15px; }
+    h2 { font-size: 1.4rem; }
+    input, select, button { font-size: 1rem; }
+  }
 </style>
 </head>
 <body>
 
 <section id="intro">
-  <video id="video" autoplay muted loop>
+  <video id="video" autoplay muted loop playsinline>
     <source src="video.mp4" type="video/mp4">
   </video>
 </section>
@@ -87,12 +143,19 @@
   <p id="msg"></p>
 </section>
 
+<!-- Popup -->
+<div id="popup">
+  <b>✔ Confirmado</b><br>
+  Añade la Cena de Gala a tu calendario
+  <button onclick="descargarCalendario()">Añadir al Calendario</button>
+</div>
+
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
 
 <script>
-// CONFIG FIREBASE CORRECTA
+// CONFIG FIREBASE
 const firebaseConfig = {
   apiKey: "AIzaSyAkRbNWreZSxuQZ1k2FH60hejxYHH44diQ",
   authDomain: "cena-de-gala-b0b29.firebaseapp.com",
@@ -106,35 +169,59 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
-// Animación del video
+// Animación video
 window.onload = () => {
   setTimeout(() => {
     document.getElementById("video").style.transform = "scale(1)";
   }, 300);
 
   setTimeout(() => {
-    document.body.style.overflow = "auto";
     window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
-  }, 9000);
+  }, 8000);
 };
 
-// LOCAL STORAGE BLOQUEO SOLO PARA "SÍ IRÉ"
+// LOCALSTORAGE SOLO PARA "SÍ IRÉ"
 function yaConfirmoSi() {
   return localStorage.getItem("confirmo_si") === "true";
 }
-
 function guardarConfirmadoSi() {
   localStorage.setItem("confirmo_si", "true");
 }
 
-// BOTÓN
+// VENTANA FLOTANTE
+function mostrarPopup() {
+  document.getElementById("popup").style.display = "block";
+}
+
+// DESCARGA CALENDARIO
+function descargarCalendario() {
+  const ics = `BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+SUMMARY:Cena de Gala IDEC
+DTSTART:20251207T160000
+DTEND:20251207T180000
+DESCRIPTION:Cena especial de la Iglesia IDEC
+END:VEVENT
+END:VCALENDAR`;
+
+  const blob = new Blob([ics], { type: "text/calendar" });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "CenaGalaIDEC.ics";
+  a.click();
+}
+
+// BOTÓN ENVIAR
+
 document.getElementById("enviar").onclick = () => {
   const nombre = document.getElementById("nombre").value.trim();
   const asistira = document.getElementById("asistira").value;
   const cuantos = document.getElementById("cuantos").value;
   const msg = document.getElementById("msg");
 
-  // SOLO BLOQUEA SI ELIGIÓ "Sí iré"
   if (asistira === "Sí iré" && yaConfirmoSi()) {
     msg.textContent = "Ya confirmaste tu asistencia ⭐";
     return;
@@ -153,14 +240,15 @@ document.getElementById("enviar").onclick = () => {
   }).then(() => {
     msg.textContent = "¡Enviado! Gracias 🎉";
 
-    // SI ELIGE SÍ → BLOQUEAR
     if (asistira === "Sí iré") {
       guardarConfirmadoSi();
+      mostrarPopup();
     }
   }).catch(err => {
     msg.textContent = "Error al conectar con Firebase";
   });
 };
 </script>
+
 </body>
 </html>
